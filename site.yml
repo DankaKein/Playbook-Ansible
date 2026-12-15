@@ -1,0 +1,39 @@
+---
+- name: Configure Nginx site
+  hosts: webservers
+  become: true
+
+  vars:
+    app_name: "mysite"
+    root_dir: "/var/www/mysite"
+    nginx_port: 8080
+
+  tasks:
+    - name: Ensure site directory exists
+      ansible.builtin.file:
+        path: "{{ root_dir }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0755'
+
+    - name: Deploy HTML page
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ root_dir }}/index.html"
+        owner: www-data
+        group: www-data
+        mode: '0644'
+
+    - name: Deploy Nginx site configuration
+      ansible.builtin.template:
+        src: templates/nginx-site.conf.j2
+        dest: /etc/nginx/conf.d/site.conf
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
